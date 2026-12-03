@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import LetterGlitch from '@/components/backgrounds/LetterGlitch';
+import LetterGlitch from '@/components/react-bits/LetterGlitch';
 import { DashboardShell } from '@/components/dashboard/DashboardShell';
 
 export const metadata: Metadata = {

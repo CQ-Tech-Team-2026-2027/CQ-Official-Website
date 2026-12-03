@@ -1,18 +1,22 @@
 'use client';
 
-import { useEffect, useState, type CSSProperties } from 'react';
-import { RotatingBorderLight } from '@/components/backgrounds/RotatingBorderLight';
+import { useState } from 'react';
+import { RotatingBorderLight } from '@/components/effects/RotatingBorderLight';
 import GlareHover from '@/components/react-bits/GlareHover';
 import GradientText from '@/components/react-bits/GradientText';
 import SpotlightCard from '@/components/react-bits/SpotlightCard';
 import TiltedCard from '@/components/react-bits/TiltedCard';
 import { Button } from '@/components/ui/button';
+import { BlogReaderModal } from '../components/BlogReaderModal';
+import { PillFilterGroup } from '../components/PillFilterGroup';
+import { PhotoFrameIcon, WriteStoryIcon } from '../components/StudioIcons';
+import { ALBUM_FILTERS, STUDIO_CARD_STYLE } from '../constants';
 import type {
   DashboardSection,
   PhotoAlbum,
   WebsiteBlog,
   WebsitePhoto,
-} from './types';
+} from '../types';
 
 export interface OverviewSectionProps {
   photos: WebsitePhoto[];
@@ -22,19 +26,6 @@ export interface OverviewSectionProps {
   onToggleBlogStatus: (id: string) => void;
   onRemoveBlog: (id: string) => void;
 }
-
-const ALBUM_FILTERS: ('All' | PhotoAlbum)[] = [
-  'All',
-  'Events',
-  'Workshops',
-  'Campus',
-  'Team',
-];
-
-const CARD_STYLE = {
-  '--spotlight-card-surface': 'rgba(9, 9, 11, 0.72)',
-  '--spotlight-card-border': 'rgba(255, 255, 255, 0.12)',
-} as CSSProperties;
 
 export function OverviewSection({
   photos,
@@ -47,15 +38,6 @@ export function OverviewSection({
   const [albumFilter, setAlbumFilter] = useState<'All' | PhotoAlbum>('All');
   const [readingBlog, setReadingBlog] = useState<WebsiteBlog | null>(null);
 
-  useEffect(() => {
-    if (!readingBlog) return undefined;
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setReadingBlog(null);
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [readingBlog]);
-
   const visiblePhotos =
     albumFilter === 'All'
       ? photos
@@ -67,7 +49,7 @@ export function OverviewSection({
 
   return (
     <div className="flex flex-col gap-5">
-      {/* Aesthetic Studio Welcome Banner */}
+      {/* Studio Welcome Banner */}
       <section className="@container relative overflow-hidden rounded-3xl border border-white/12 bg-zinc-950/72 p-5 shadow-[0_28px_80px_-24px_rgba(0,0,0,0.88)] backdrop-blur-xl sm:p-6">
         <RotatingBorderLight radiusClassName="rounded-3xl" delaySeconds={-2} />
         <div
@@ -107,18 +89,7 @@ export function OverviewSection({
                 onClick={() => onNavigate('photos')}
                 className="flex cursor-pointer items-center gap-2.5 px-4 py-2.5 text-sm font-semibold text-white"
               >
-                <svg
-                  className="size-4 text-[#61dca3]"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  aria-hidden="true"
-                >
-                  <rect x="3" y="5" width="18" height="14" rx="3" />
-                  <circle cx="9" cy="10" r="1.5" />
-                  <path d="M21 15l-4.5-4.5L9 18" />
-                </svg>
+                <PhotoFrameIcon className="size-4 text-[#61dca3]" />
                 Upload Photos
               </button>
             </GlareHover>
@@ -135,17 +106,7 @@ export function OverviewSection({
                 onClick={() => onNavigate('blogs')}
                 className="flex cursor-pointer items-center gap-2.5 px-4 py-2.5 text-sm font-semibold text-zinc-100"
               >
-                <svg
-                  className="size-4 text-[#61dca3]"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  aria-hidden="true"
-                >
-                  <path d="M12 20h9" />
-                  <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />
-                </svg>
+                <WriteStoryIcon className="size-4 text-[#61dca3]" />
                 Write a Blog
               </button>
             </GlareHover>
@@ -185,7 +146,7 @@ export function OverviewSection({
         intensity={0.1}
         borderGlow={0.45}
         spotlightSize={340}
-        style={CARD_STYLE}
+        style={STUDIO_CARD_STYLE}
         className="rounded-3xl! p-5! backdrop-blur-xl sm:p-6!"
       >
         <div className="flex flex-wrap items-center justify-between gap-4">
@@ -199,25 +160,13 @@ export function OverviewSection({
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            {ALBUM_FILTERS.map((album) => {
-              const active = albumFilter === album;
-              return (
-                <button
-                  key={album}
-                  type="button"
-                  onClick={() => setAlbumFilter(album)}
-                  className={
-                    active
-                      ? 'cursor-pointer rounded-full bg-[#61dca3] px-3.5 py-1.5 text-xs font-semibold text-zinc-950 transition-colors'
-                      : 'cursor-pointer rounded-full border border-white/12 bg-zinc-900/70 px-3.5 py-1.5 text-xs text-zinc-300 transition-colors hover:border-[#61dca3]/40 hover:text-white'
-                  }
-                >
-                  {album}
-                </button>
-              );
-            })}
-          </div>
+          <PillFilterGroup
+            options={ALBUM_FILTERS}
+            value={albumFilter}
+            onChange={setAlbumFilter}
+            size="sm"
+            ariaLabel="Filter photos by album"
+          />
         </div>
 
         {visiblePhotos.length === 0 ? (
@@ -307,7 +256,7 @@ export function OverviewSection({
         intensity={0.1}
         borderGlow={0.45}
         spotlightSize={340}
-        style={CARD_STYLE}
+        style={STUDIO_CARD_STYLE}
         className="rounded-3xl! p-5! backdrop-blur-xl sm:p-6!"
       >
         <div className="flex flex-wrap items-center justify-between gap-4">
@@ -419,58 +368,10 @@ export function OverviewSection({
         )}
       </SpotlightCard>
 
-      {/* Simple Reader Modal for Published Blogs */}
-      {readingBlog ? (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label={readingBlog.title}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
-          onClick={() => setReadingBlog(null)}
-        >
-          <div
-            className="max-h-[85dvh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-white/15 bg-zinc-950 p-6 shadow-2xl"
-            onClick={(event) => event.stopPropagation()}
-          >
-            <div className="flex items-start justify-between gap-4">
-              <div>
-                <span className="rounded-full border border-[#61dca3]/35 bg-[#61dca3]/10 px-3 py-0.5 text-xs font-medium text-[#61dca3]">
-                  {readingBlog.topic}
-                </span>
-                <h3 className="mt-2.5 text-xl font-bold text-white">
-                  {readingBlog.title}
-                </h3>
-                <p className="mt-1 text-xs text-zinc-400">
-                  By {readingBlog.author} · {readingBlog.publishedAt} ·{' '}
-                  {readingBlog.readTimeLabel}
-                </p>
-              </div>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => setReadingBlog(null)}
-                className="cursor-pointer border-white/15 bg-zinc-900 text-zinc-200 hover:bg-zinc-800"
-              >
-                Close
-              </Button>
-            </div>
-
-            <div className="mt-4 overflow-hidden rounded-2xl border border-white/10">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={readingBlog.coverUrl}
-                alt={readingBlog.title}
-                className="h-48 w-full object-cover"
-              />
-            </div>
-
-            <p className="mt-4 text-sm leading-relaxed whitespace-pre-wrap text-zinc-200">
-              {readingBlog.body}
-            </p>
-          </div>
-        </div>
-      ) : null}
+      <BlogReaderModal
+        blog={readingBlog}
+        onClose={() => setReadingBlog(null)}
+      />
     </div>
   );
 }

@@ -4,7 +4,6 @@ import {
   useEffect,
   useRef,
   useState,
-  type CSSProperties,
   type ChangeEvent,
   type DragEvent,
   type FormEvent,
@@ -15,27 +14,21 @@ import TiltedCard from '@/components/react-bits/TiltedCard';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import type { PhotoAlbum, WebsitePhoto } from './types';
+import { FormFeedbackBanner } from '../components/FormFeedbackBanner';
+import { PillFilterGroup } from '../components/PillFilterGroup';
+import { PhotoFrameIcon } from '../components/StudioIcons';
+import { PHOTO_ALBUMS, STUDIO_CARD_STYLE } from '../constants';
+import type { FormFeedback, PhotoAlbum, WebsitePhoto } from '../types';
+import { formatTodayLabel, stripFileExtension } from '../utils';
 
 export interface GalleryUploadSectionProps {
   onPublishPhotos: (items: WebsitePhoto[]) => void;
   onOpenOverview: () => void;
 }
 
-const PHOTO_ALBUMS: PhotoAlbum[] = ['Events', 'Workshops', 'Campus', 'Team'];
-
-const CARD_STYLE = {
-  '--spotlight-card-surface': 'rgba(9, 9, 11, 0.72)',
-  '--spotlight-card-border': 'rgba(255, 255, 255, 0.12)',
-} as CSSProperties;
-
 interface PendingFile {
   file: File;
   previewUrl: string;
-}
-
-function stripExtension(name: string): string {
-  return name.replace(/\.[^/.]+$/, '').replace(/[-_]+/g, ' ').trim();
 }
 
 export function GalleryUploadSection({
@@ -50,10 +43,7 @@ export function GalleryUploadSection({
   const [isDragging, setIsDragging] = useState(false);
   const [pendingFiles, setPendingFiles] = useState<PendingFile[]>([]);
   const pendingRef = useRef<PendingFile[]>([]);
-  const [feedback, setFeedback] = useState<{
-    kind: 'error' | 'success';
-    text: string;
-  } | null>(null);
+  const [feedback, setFeedback] = useState<FormFeedback | null>(null);
 
   useEffect(() => {
     pendingRef.current = pendingFiles;
@@ -87,7 +77,7 @@ export function GalleryUploadSection({
 
     setPendingFiles((prev) => [...prev, ...nextPending]);
     if (!title.trim() && valid[0]) {
-      setTitle(stripExtension(valid[0].name));
+      setTitle(stripFileExtension(valid[0].name));
     }
     setFeedback(null);
   }
@@ -123,13 +113,11 @@ export function GalleryUploadSection({
       return;
     }
 
-    const todayLabel = new Date().toLocaleDateString('en-US', {
-      month: 'short',
-      day: 'numeric',
-    });
+    const todayLabel = formatTodayLabel();
 
     const newPhotos: WebsitePhoto[] = pendingFiles.map((entry, index) => {
-      const fallbackName = stripExtension(entry.file.name) || 'Website Photo';
+      const fallbackName =
+        stripFileExtension(entry.file.name) || 'Website Photo';
       const resolvedTitle =
         title.trim() && pendingFiles.length === 1
           ? title.trim()
@@ -168,7 +156,7 @@ export function GalleryUploadSection({
       intensity={0.12}
       borderGlow={0.5}
       spotlightSize={320}
-      style={CARD_STYLE}
+      style={STUDIO_CARD_STYLE}
       className="rounded-3xl! p-5! backdrop-blur-xl sm:p-6!"
     >
       <div className="border-b border-white/10 pb-4">
@@ -196,7 +184,9 @@ export function GalleryUploadSection({
             }
             borderRadius="20px"
             borderColor={
-              isDragging ? 'rgba(97, 220, 163, 0.75)' : 'rgba(255, 255, 255, 0.14)'
+              isDragging
+                ? 'rgba(97, 220, 163, 0.75)'
+                : 'rgba(255, 255, 255, 0.14)'
             }
             glareColor="#61dca3"
             glareOpacity={0.28}
@@ -231,18 +221,7 @@ export function GalleryUploadSection({
                 className="sr-only"
               />
               <div className="flex size-12 items-center justify-center rounded-2xl border border-[#61dca3]/35 bg-[#61dca3]/12 text-[#61dca3]">
-                <svg
-                  className="size-6"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.8"
-                  aria-hidden="true"
-                >
-                  <rect x="3" y="5" width="18" height="14" rx="3" />
-                  <circle cx="9" cy="10" r="1.5" />
-                  <path d="M21 15l-4.5-4.5L9 18" />
-                </svg>
+                <PhotoFrameIcon className="size-6" strokeWidth={1.8} />
               </div>
               <p className="text-sm font-semibold text-white">
                 {pendingFiles.length > 0
@@ -297,25 +276,12 @@ export function GalleryUploadSection({
 
           <div className="space-y-2">
             <Label className="text-zinc-200">Pick an Album</Label>
-            <div className="flex flex-wrap gap-2">
-              {PHOTO_ALBUMS.map((item) => {
-                const selected = album === item;
-                return (
-                  <button
-                    key={item}
-                    type="button"
-                    onClick={() => setAlbum(item)}
-                    className={
-                      selected
-                        ? 'cursor-pointer rounded-full bg-[#61dca3] px-4 py-1.5 text-xs font-semibold text-zinc-950 transition-colors'
-                        : 'cursor-pointer rounded-full border border-white/14 bg-zinc-900/70 px-4 py-1.5 text-xs text-zinc-300 transition-colors hover:border-[#61dca3]/45 hover:text-white'
-                    }
-                  >
-                    {item}
-                  </button>
-                );
-              })}
-            </div>
+            <PillFilterGroup
+              options={PHOTO_ALBUMS}
+              value={album}
+              onChange={setAlbum}
+              ariaLabel="Pick an album"
+            />
           </div>
 
           <div className="space-y-1.5">
@@ -342,27 +308,10 @@ export function GalleryUploadSection({
             <span>Highlight this photo near the top of the gallery</span>
           </label>
 
-          {feedback ? (
-            <div
-              role={feedback.kind === 'error' ? 'alert' : 'status'}
-              className={
-                feedback.kind === 'error'
-                  ? 'rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-xs text-red-300'
-                  : 'flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#61dca3]/35 bg-[#61dca3]/10 px-4 py-3 text-xs text-[#8de8bd]'
-              }
-            >
-              <span>{feedback.text}</span>
-              {feedback.kind === 'success' ? (
-                <button
-                  type="button"
-                  onClick={onOpenOverview}
-                  className="cursor-pointer font-semibold text-white underline underline-offset-4 hover:text-[#61dca3]"
-                >
-                  View in Overview →
-                </button>
-              ) : null}
-            </div>
-          ) : null}
+          <FormFeedbackBanner
+            feedback={feedback}
+            onOpenOverview={onOpenOverview}
+          />
 
           <Button
             type="submit"
@@ -426,18 +375,10 @@ export function GalleryUploadSection({
               {!activePreview ? (
                 <div className="flex h-full w-full items-center justify-center bg-radial from-[#61dca3]/15 via-zinc-900 to-zinc-950">
                   <div className="flex flex-col items-center gap-2 text-zinc-500">
-                    <svg
+                    <PhotoFrameIcon
                       className="size-10 text-[#61dca3]/45"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="1.5"
-                      aria-hidden="true"
-                    >
-                      <rect x="3" y="5" width="18" height="14" rx="3" />
-                      <circle cx="9" cy="10" r="1.5" />
-                      <path d="M21 15l-4.5-4.5L9 18" />
-                    </svg>
+                      strokeWidth={1.5}
+                    />
                     <span className="text-xs">No photo chosen yet</span>
                   </div>
                 </div>

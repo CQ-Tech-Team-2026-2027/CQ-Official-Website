@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
 import { LoginForm } from '@/components/auth/LoginForm';
 import { LoginShowcase } from '@/components/auth/LoginShowcase';
-import LetterGlitch from '@/components/backgrounds/LetterGlitch';
-import { RotatingBorderLight } from '@/components/backgrounds/RotatingBorderLight';
+import LetterGlitch from '@/components/react-bits/LetterGlitch';
+import { RotatingBorderLight } from '@/components/effects/RotatingBorderLight';
 
 export const metadata: Metadata = {
   title: 'Admin Login | CQ Official Website',

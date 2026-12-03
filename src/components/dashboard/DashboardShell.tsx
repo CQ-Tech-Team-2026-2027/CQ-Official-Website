@@ -2,11 +2,11 @@
 
 import { useEffect, useRef, useState } from 'react';
 import ClickSpark from '@/components/react-bits/ClickSpark';
-import { BlogUploadSection } from './BlogUploadSection';
 import { DashboardHeader } from './DashboardHeader';
-import { GalleryUploadSection } from './GalleryUploadSection';
-import { OverviewSection } from './OverviewSection';
 import { INITIAL_BLOGS, INITIAL_PHOTOS } from './initialContent';
+import { BlogUploadSection } from './sections/BlogUploadSection';
+import { GalleryUploadSection } from './sections/GalleryUploadSection';
+import { OverviewSection } from './sections/OverviewSection';
 import type { DashboardSection, WebsiteBlog, WebsitePhoto } from './types';
 
 export function DashboardShell() {

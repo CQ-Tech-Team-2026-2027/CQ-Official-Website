@@ -8,6 +8,11 @@ export type BlogTopic =
   | 'Soft Skills'
   | 'Alumni Stories';
 
+export interface FormFeedback {
+  kind: 'error' | 'success';
+  text: string;
+}
+
 export interface WebsitePhoto {
   id: string;
   title: string;

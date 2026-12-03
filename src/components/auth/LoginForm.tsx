@@ -2,7 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
-import { RotatingBorderLight } from '@/components/backgrounds/RotatingBorderLight';
+import { RotatingBorderLight } from '@/components/effects/RotatingBorderLight';
 import { CommuniqueLogo } from '@/components/brand/CommuniqueLogo';
 import { Button } from '@/components/ui/button';
 import {
@@ -29,6 +29,67 @@ export interface LoginFormProps {
 
 const DEFAULT_SECURITY_QUESTION =
   'What is your designated admin verification phrase?';
+
+interface RevealableFieldProps {
+  id: string;
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  revealed: boolean;
+  onToggleReveal: () => void;
+  hideAriaLabel: string;
+  showAriaLabel: string;
+  autoComplete: string;
+  placeholder: string;
+  disabled: boolean;
+  ariaDescribedBy?: string;
+}
+
+function RevealableField({
+  id,
+  label,
+  value,
+  onChange,
+  revealed,
+  onToggleReveal,
+  hideAriaLabel,
+  showAriaLabel,
+  autoComplete,
+  placeholder,
+  disabled,
+  ariaDescribedBy,
+}: RevealableFieldProps) {
+  return (
+    <div className="space-y-1.5">
+      <div className="flex items-center justify-between gap-2">
+        <Label htmlFor={id} className="text-zinc-200">
+          {label}
+        </Label>
+        <button
+          type="button"
+          onClick={onToggleReveal}
+          className="font-mono text-xs text-zinc-400 transition-colors hover:text-[#61dca3] focus-visible:text-[#61dca3] focus-visible:outline-none"
+          aria-label={revealed ? hideAriaLabel : showAriaLabel}
+        >
+          {revealed ? 'Hide' : 'Show'}
+        </button>
+      </div>
+      <Input
+        id={id}
+        name={id}
+        type={revealed ? 'text' : 'password'}
+        autoComplete={autoComplete}
+        aria-describedby={ariaDescribedBy}
+        required
+        disabled={disabled}
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        placeholder={placeholder}
+        className="h-9 border-white/12 bg-zinc-900/80 px-3 text-white placeholder:text-zinc-500 focus-visible:border-[#61dca3] focus-visible:ring-[#61dca3]/25"
+      />
+    </div>
+  );
+}
 
 export function LoginForm({
   securityQuestion = DEFAULT_SECURITY_QUESTION,
@@ -120,33 +181,19 @@ export function LoginForm({
             />
           </div>
 
-          <div className="space-y-1.5">
-            <div className="flex items-center justify-between gap-2">
-              <Label htmlFor="password" className="text-zinc-200">
-                Password
-              </Label>
-              <button
-                type="button"
-                onClick={() => setShowPassword((prev) => !prev)}
-                className="font-mono text-xs text-zinc-400 transition-colors hover:text-[#61dca3] focus-visible:text-[#61dca3] focus-visible:outline-none"
-                aria-label={showPassword ? 'Hide password' : 'Show password'}
-              >
-                {showPassword ? 'Hide' : 'Show'}
-              </button>
-            </div>
-            <Input
-              id="password"
-              name="password"
-              type={showPassword ? 'text' : 'password'}
-              autoComplete="current-password"
-              required
-              disabled={isSubmitting}
-              value={password}
-              onChange={(event) => setPassword(event.target.value)}
-              placeholder="••••••••••••"
-              className="h-9 border-white/12 bg-zinc-900/80 px-3 text-white placeholder:text-zinc-500 focus-visible:border-[#61dca3] focus-visible:ring-[#61dca3]/25"
-            />
-          </div>
+          <RevealableField
+            id="password"
+            label="Password"
+            value={password}
+            onChange={setPassword}
+            revealed={showPassword}
+            onToggleReveal={() => setShowPassword((prev) => !prev)}
+            hideAriaLabel="Hide password"
+            showAriaLabel="Show password"
+            autoComplete="current-password"
+            placeholder="••••••••••••"
+            disabled={isSubmitting}
+          />
 
           <div className="space-y-2 rounded-xl border border-white/10 bg-white/[0.03] p-3">
             <div className="space-y-0.5">
@@ -161,36 +208,20 @@ export function LoginForm({
               </p>
             </div>
 
-            <div className="space-y-1.5">
-              <div className="flex items-center justify-between gap-2">
-                <Label htmlFor="securityAnswer" className="text-zinc-200">
-                  Answer
-                </Label>
-                <button
-                  type="button"
-                  onClick={() => setShowAnswer((prev) => !prev)}
-                  className="font-mono text-xs text-zinc-400 transition-colors hover:text-[#61dca3] focus-visible:text-[#61dca3] focus-visible:outline-none"
-                  aria-label={
-                    showAnswer ? 'Hide security answer' : 'Show security answer'
-                  }
-                >
-                  {showAnswer ? 'Hide' : 'Show'}
-                </button>
-              </div>
-              <Input
-                id="securityAnswer"
-                name="securityAnswer"
-                type={showAnswer ? 'text' : 'password'}
-                autoComplete="off"
-                aria-describedby="security-question-prompt"
-                required
-                disabled={isSubmitting}
-                value={securityAnswer}
-                onChange={(event) => setSecurityAnswer(event.target.value)}
-                placeholder="Enter your answer"
-                className="h-9 border-white/12 bg-zinc-900/80 px-3 text-white placeholder:text-zinc-500 focus-visible:border-[#61dca3] focus-visible:ring-[#61dca3]/25"
-              />
-            </div>
+            <RevealableField
+              id="securityAnswer"
+              label="Answer"
+              value={securityAnswer}
+              onChange={setSecurityAnswer}
+              revealed={showAnswer}
+              onToggleReveal={() => setShowAnswer((prev) => !prev)}
+              hideAriaLabel="Hide security answer"
+              showAriaLabel="Show security answer"
+              autoComplete="off"
+              ariaDescribedBy="security-question-prompt"
+              placeholder="Enter your answer"
+              disabled={isSubmitting}
+            />
           </div>
 
           {feedback ? (
