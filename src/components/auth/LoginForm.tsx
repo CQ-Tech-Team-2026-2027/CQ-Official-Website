@@ -1,5 +1,6 @@
 'use client';
 
+import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
 import { RotatingBorderLight } from '@/components/backgrounds/RotatingBorderLight';
 import { CommuniqueLogo } from '@/components/brand/CommuniqueLogo';
@@ -33,6 +34,7 @@ export function LoginForm({
   securityQuestion = DEFAULT_SECURITY_QUESTION,
   onAuthenticate,
 }: LoginFormProps) {
+  const router = useRouter();
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [securityAnswer, setSecurityAnswer] = useState('');
@@ -48,6 +50,11 @@ export function LoginForm({
     event.preventDefault();
     setFeedback(null);
 
+    if (!onAuthenticate) {
+      router.push('/dashboard');
+      return;
+    }
+
     const trimmedUsername = username.trim();
     const trimmedAnswer = securityAnswer.trim();
 
@@ -55,15 +62,6 @@ export function LoginForm({
       setFeedback({
         kind: 'error',
         message: 'Complete username, password, and the security answer.',
-      });
-      return;
-    }
-
-    if (!onAuthenticate) {
-      setFeedback({
-        kind: 'info',
-        message:
-          'Login form ready. Connect your authentication provider to verify credentials.',
       });
       return;
     }

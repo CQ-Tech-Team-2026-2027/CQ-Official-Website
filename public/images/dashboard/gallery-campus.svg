@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 520" fill="none">
+  <defs>
+    <linearGradient id="bg3" x1="0" y1="0" x2="800" y2="520" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#090d0c" />
+      <stop offset="100%" stop-color="#172821" />
+    </linearGradient>
+  </defs>
+  <rect width="800" height="520" fill="url(#bg3)" />
+  <circle cx="620" cy="120" r="90" fill="#61dca3" fill-opacity="0.14" />
+  <circle cx="620" cy="120" r="46" fill="#61dca3" fill-opacity="0.24" stroke="#61dca3" stroke-opacity="0.6" stroke-width="2" />
+  <path d="M120 390V215l120-55 120 55v175H120z" fill="#101815" stroke="#61dca3" stroke-opacity="0.35" stroke-width="2" />
+  <path d="M360 390V170l80-78 80 78v220H360z" fill="#13211c" stroke="#61dca3" stroke-opacity="0.55" stroke-width="2.5" />
+  <path d="M520 390V235l150 35v120H520z" fill="#101815" stroke="#61dca3" stroke-opacity="0.35" stroke-width="2" />
+  <rect x="424" y="190" width="32" height="56" rx="16" fill="#61dca3" fill-opacity="0.35" />
+  <rect x="424" y="280" width="32" height="110" rx="4" fill="#61dca3" fill-opacity="0.2" />
+  <line x1="70" y1="390" x2="730" y2="390" stroke="#61dca3" stroke-opacity="0.5" stroke-width="2.5" stroke-linecap="round" />
+</svg>
