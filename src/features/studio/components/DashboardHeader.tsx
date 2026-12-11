@@ -1,15 +1,17 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { CommuniqueLogo } from '@/components/brand/CommuniqueLogo';
 import PillNav, { type PillNavItem } from '@/components/react-bits/PillNav';
-import { buttonVariants } from '@/components/ui/button';
+import { Button } from '@/components/ui/button';
+import { authClient } from '@/lib/auth-client';
 import type { DashboardSection } from '../types';
 
 export interface DashboardHeaderProps {
   activeSection: DashboardSection;
   onSelectSection: (section: DashboardSection) => void;
+  adminEmail?: string;
 }
 
 const NAV_ITEMS: PillNavItem[] = [
@@ -27,8 +29,22 @@ const SECTION_BY_HREF: Record<string, DashboardSection> = {
 export function DashboardHeader({
   activeSection,
   onSelectSection,
+  adminEmail,
 }: DashboardHeaderProps) {
+  const router = useRouter();
   const [isScrolled, setIsScrolled] = useState(false);
+  const [isSigningOut, setIsSigningOut] = useState(false);
+
+  async function handleSignOut() {
+    setIsSigningOut(true);
+    try {
+      await authClient.signOut();
+    } finally {
+      router.push('/login');
+      router.refresh();
+      setIsSigningOut(false);
+    }
+  }
 
   useEffect(() => {
     const syncScroll = () => {
@@ -96,24 +112,26 @@ export function DashboardHeader({
         </div>
 
         <div className="order-2 flex items-center gap-3 md:order-3">
-          <span className="hidden items-center gap-2 rounded-full border border-[#61dca3]/25 bg-[#61dca3]/10 px-3 py-1 text-xs font-medium text-[#8de8bd] lg:inline-flex">
+          <span
+            title={adminEmail}
+            className="hidden items-center gap-2 rounded-full border border-[#61dca3]/25 bg-[#61dca3]/10 px-3 py-1 text-xs font-medium text-[#8de8bd] lg:inline-flex"
+          >
             <span
               aria-hidden="true"
               className="size-1.5 rounded-full bg-[#61dca3] shadow-[0_0_8px_#61dca3]"
             />
-            Website Active
+            {adminEmail ?? 'Website Active'}
           </span>
-          <Link
-            href="/login"
-            className={buttonVariants({
-              variant: 'outline',
-              size: 'sm',
-              className:
-                'border-white/15 bg-zinc-900/75 text-zinc-200 hover:border-[#61dca3]/45 hover:bg-zinc-900 hover:text-white',
-            })}
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={isSigningOut}
+            onClick={handleSignOut}
+            className="cursor-pointer border-white/15 bg-zinc-900/75 text-zinc-200 hover:border-[#61dca3]/45 hover:bg-zinc-900 hover:text-white"
           >
-            Sign Out
-          </Link>
+            {isSigningOut ? 'Signing Out...' : 'Sign Out'}
+          </Button>
         </div>
       </div>
 

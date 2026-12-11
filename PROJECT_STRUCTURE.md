@@ -14,20 +14,25 @@ Follow the directory boundaries, import rules, and expansion playbooks below so 
 ├── PROJECT_STRUCTURE.md            # This architectural guide & growth contract
 ├── README.md                       # Project entry point & scripts
 ├── components.json                 # shadcn & @react-bits CLI registry configuration
+├── drizzle.config.ts               # Drizzle Kit config (loads .env* via @next/env)
 ├── eslint.config.mjs               # ESLint flat config (Next Core Web Vitals + TS)
 ├── next.config.ts                  # Next.js 16 config (cacheComponents, partialPrefetching)
 ├── package.json                    # Dependencies & npm scripts
 ├── tsconfig.json                   # TypeScript config (`@/*` -> `./src/*`)
+├── .env.example                    # Required env var template (copy to .env.local)
 ├── public/
 │   └── images/                     # Static public images grouped by domain/area
 │       ├── cq-logo.png
 │       └── dashboard/              # Default cover/gallery SVG illustrations
 └── src/
     ├── instrumentation-client.ts   # Next.js 16 client bootstrap (MUST remain directly in src/)
+    ├── proxy.ts                    # Next.js 16 request proxy (optimistic /dashboard cookie check)
     ├── app/                        # ROUTING LAYER ONLY (pages, layouts, route handlers)
     │   ├── favicon.ico
     │   ├── globals.css             # Tailwind v4 theme tokens & base layer
     │   ├── layout.tsx              # Root HTML shell, fonts (Geist), global styles
+    │   ├── api/
+    │   │   └── auth/[...all]/route.ts # Better Auth catch-all handler (/api/auth/*)
     │   ├── (auth)/                 # Route group for auth routes (omitted from URL)
     │   │   ├── layout.tsx          # Shared dark ambient backdrop for auth pages
     │   │   └── login/
@@ -35,7 +40,7 @@ Follow the directory boundaries, import rules, and expansion playbooks below so 
     │   └── (studio)/               # Route group for admin/studio routes (omitted from URL)
     │       ├── layout.tsx          # Shared dark ambient backdrop for studio pages
     │       └── dashboard/
-    │           └── page.tsx        # /dashboard (thin route entry -> @/features/studio)
+    │           └── page.tsx        # /dashboard (Suspense session guard -> @/features/studio)
     ├── components/                 # DOMAIN-AGNOSTIC REUSABLE UI BUILDING BLOCKS
     │   ├── brand/                  # Brand identity assets (CommuniqueLogo)
     │   ├── effects/                # Visual/motion wrappers (AmbientGlitchBackdrop, RotatingBorderLight)
@@ -57,8 +62,19 @@ Follow the directory boundaries, import rules, and expansion playbooks below so 
     │       └── index.ts            # Public feature API (barrel export)
     ├── hooks/                      # Shared React hooks (`@/hooks` in components.json)
     │   └── useObjectUrlCleanup.ts  # Revokes blob object URLs on unmount
-    └── lib/                        # Pure universal helpers (`@/lib` in components.json)
-        └── utils.ts                # `cn` class-merging helper
+    ├── lib/                        # Pure universal helpers (`@/lib` in components.json)
+    │   ├── auth-client.ts          # Better Auth React client + jwtClient() plugin
+    │   └── utils.ts                # `cn` class-merging helper
+    └── server/                     # SERVER-ONLY BACKEND LAYER (`import 'server-only'`)
+        ├── auth/
+        │   ├── index.ts            # Better Auth config (Drizzle, JWT, Bearer, security hook)
+        │   └── session.ts          # Server session & Bearer JWT verification helpers
+        └── db/
+            ├── index.ts            # Singleton PostgreSQL Drizzle pool
+            ├── seed.ts             # Idempotent admin seeder (`npm run db:seed`)
+            └── schema/
+                ├── auth.ts         # user, session, account, verification, jwks tables
+                └── index.ts        # Combined Drizzle schema barrel
 ```
 
 ### Reserved Growth Directories (Create When Needed)
@@ -69,11 +85,9 @@ Create these folders as soon as the corresponding capability is introduced—do 
 src/
 ├── app/
 │   ├── (public)/                   # Public marketing/website pages (/, /events, /blogs, /gallery, /team)
-│   └── api/                        # Next.js Route Handlers (REST/webhooks/uploads)
+│   └── api/                        # Next.js Route Handlers (e.g. /api/photos, /api/blogs)
 ├── config/                         # Site-wide navigation, metadata, and feature flags
-├── server/                         # Server-only code (MUST use `import 'server-only'`)
-│   ├── auth/                       # Session verification, password hashing, RBAC guards
-│   ├── db/                         # Database client, schema, repositories/queries
+├── server/
 │   ├── storage/                    # Object storage (S3/R2/Cloudinary/Vercel Blob) adapters
 │   └── validators/                 # Zod/request schemas shared with API routes & actions
 ├── services/                       # Client-side API fetchers / SDK wrappers (if calling /api/*)

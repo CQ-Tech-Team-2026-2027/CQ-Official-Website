@@ -1,14 +1,15 @@
-'use client';
+"use client";
 
-import { useRouter } from 'next/navigation';
-import { useState, type FormEvent } from 'react';
-import { CommuniqueLogo } from '@/components/brand/CommuniqueLogo';
-import { RotatingBorderLight } from '@/components/effects/RotatingBorderLight';
+import { useRouter } from "next/navigation";
+import { useState, type FormEvent } from "react";
+import { authClient } from "@/lib/auth-client";
+import { CommuniqueLogo } from "@/components/brand/CommuniqueLogo";
+import { RotatingBorderLight } from "@/components/effects/RotatingBorderLight";
 import {
   FormFeedbackBanner,
   type FormFeedback,
-} from '@/components/shared/FormFeedbackBanner';
-import { Button } from '@/components/ui/button';
+} from "@/components/shared/FormFeedbackBanner";
+import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -16,18 +17,18 @@ import {
   CardFooter,
   CardHeader,
   CardTitle,
-} from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import type { LoginFormProps } from '../types';
+} from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import type { LoginFormProps } from "../types";
 
-const ADMIN_EMAIL = 'cqiitkgp@gmail.com';
+const ADMIN_EMAIL = "cqiitkgp@gmail.com";
 
 const DEFAULT_SECURITY_QUESTION =
-  'What is your designated admin verification phrase?';
+  "What is your designated admin verification phrase?";
 
 const FIELD_INPUT_CLASS =
-  'h-9 border-white/12 bg-zinc-900/80 px-3 text-white placeholder:text-zinc-500 focus-visible:border-[#61dca3] focus-visible:ring-[#61dca3]/25';
+  "h-9 border-white/12 bg-zinc-900/80 px-3 text-white placeholder:text-zinc-500 focus-visible:border-[#61dca3] focus-visible:ring-[#61dca3]/25";
 
 interface RevealableFieldProps {
   id: string;
@@ -70,13 +71,13 @@ function RevealableField({
           className="font-mono text-xs text-zinc-400 transition-colors hover:text-[#61dca3] focus-visible:text-[#61dca3] focus-visible:outline-none"
           aria-label={revealed ? hideAriaLabel : showAriaLabel}
         >
-          {revealed ? 'Hide' : 'Show'}
+          {revealed ? "Hide" : "Show"}
         </button>
       </div>
       <Input
         id={id}
         name={id}
-        type={revealed ? 'text' : 'password'}
+        type={revealed ? "text" : "password"}
         autoComplete={autoComplete}
         aria-describedby={ariaDescribedBy}
         required
@@ -95,8 +96,8 @@ export function LoginForm({
   onAuthenticate,
 }: LoginFormProps) {
   const router = useRouter();
-  const [password, setPassword] = useState('');
-  const [securityAnswer, setSecurityAnswer] = useState('');
+  const [password, setPassword] = useState("");
+  const [securityAnswer, setSecurityAnswer] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [showAnswer, setShowAnswer] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -106,32 +107,54 @@ export function LoginForm({
     event.preventDefault();
     setFeedback(null);
 
-    if (!onAuthenticate) {
-      router.push('/dashboard');
-      return;
-    }
-
     const trimmedAnswer = securityAnswer.trim();
 
     if (!password || !trimmedAnswer) {
       setFeedback({
-        kind: 'error',
-        text: 'Complete password and the security answer.',
+        kind: "error",
+        text: "Complete password and the security answer.",
       });
       return;
     }
 
     setIsSubmitting(true);
     try {
-      await onAuthenticate({
-        email: ADMIN_EMAIL,
-        password,
-        securityAnswer: trimmedAnswer,
-      });
+      if (onAuthenticate) {
+        await onAuthenticate({
+          email: ADMIN_EMAIL,
+          password,
+          securityAnswer: trimmedAnswer,
+        });
+        return;
+      }
+
+      const { error } = await authClient.signIn.email(
+        {
+          email: ADMIN_EMAIL,
+          password,
+        },
+        {
+          headers: {
+            "x-security-answer": trimmedAnswer,
+          },
+        },
+      );
+
+      if (error) {
+        const message =
+          error.status === 401
+            ? "Invalid password or security verification answer."
+            : error.message || "Authentication failed.";
+        setFeedback({ kind: "error", text: message });
+        return;
+      }
+
+      router.push("/dashboard");
+      router.refresh();
     } catch (error) {
       const message =
-        error instanceof Error ? error.message : 'Authentication failed.';
-      setFeedback({ kind: 'error', text: message });
+        error instanceof Error ? error.message : "Authentication failed.";
+      setFeedback({ kind: "error", text: message });
     } finally {
       setIsSubmitting(false);
     }
@@ -222,7 +245,7 @@ export function LoginForm({
             disabled={isSubmitting}
             className="h-10 w-full cursor-pointer bg-[#61dca3] font-semibold tracking-wide text-zinc-950 shadow-[0_8px_24px_-6px_rgba(97,220,163,0.45)] transition-all hover:bg-[#52c992] focus-visible:ring-[#61dca3]/40"
           >
-            {isSubmitting ? 'Verifying...' : 'Login'}
+            {isSubmitting ? "Verifying..." : "Login"}
           </Button>
           <p className="text-center text-[11px] text-zinc-500">
             Authorized CQ IIT Kharagpur administrators only.

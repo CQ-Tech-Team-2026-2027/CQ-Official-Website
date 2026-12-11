@@ -1,4 +1,7 @@
-export { DashboardShell } from './components/DashboardShell';
+export {
+  DashboardShell,
+  type DashboardShellProps,
+} from './components/DashboardShell';
 export type {
   BlogTopic,
   DashboardSection,

@@ -10,7 +10,14 @@ import { OverviewSection } from '../sections/OverviewSection';
 import type { DashboardSection, WebsiteBlog, WebsitePhoto } from '../types';
 import { DashboardHeader } from './DashboardHeader';
 
-export function DashboardShell() {
+export interface DashboardShellProps {
+  admin?: {
+    name: string;
+    email: string;
+  };
+}
+
+export function DashboardShell({ admin }: DashboardShellProps = {}) {
   const [activeSection, setActiveSection] =
     useState<DashboardSection>('overview');
   const [photos, setPhotos] = useState<WebsitePhoto[]>(INITIAL_PHOTOS);
@@ -77,6 +84,7 @@ export function DashboardShell() {
       <DashboardHeader
         activeSection={activeSection}
         onSelectSection={handleSelectSection}
+        adminEmail={admin?.email}
       />
 
       <div className="mx-auto w-full max-w-6xl px-4 pt-[124px] pb-10 sm:px-6 md:pt-[88px] lg:px-8">
