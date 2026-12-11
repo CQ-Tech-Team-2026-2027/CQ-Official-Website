@@ -21,6 +21,8 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import type { LoginFormProps } from '../types';
 
+const ADMIN_EMAIL = 'cqiitkgp@gmail.com';
+
 const DEFAULT_SECURITY_QUESTION =
   'What is your designated admin verification phrase?';
 
@@ -93,7 +95,6 @@ export function LoginForm({
   onAuthenticate,
 }: LoginFormProps) {
   const router = useRouter();
-  const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [securityAnswer, setSecurityAnswer] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -110,13 +111,12 @@ export function LoginForm({
       return;
     }
 
-    const trimmedUsername = username.trim();
     const trimmedAnswer = securityAnswer.trim();
 
-    if (!trimmedUsername || !password || !trimmedAnswer) {
+    if (!password || !trimmedAnswer) {
       setFeedback({
         kind: 'error',
-        text: 'Complete username, password, and the security answer.',
+        text: 'Complete password and the security answer.',
       });
       return;
     }
@@ -124,7 +124,7 @@ export function LoginForm({
     setIsSubmitting(true);
     try {
       await onAuthenticate({
-        username: trimmedUsername,
+        email: ADMIN_EMAIL,
         password,
         securityAnswer: trimmedAnswer,
       });
@@ -157,23 +157,17 @@ export function LoginForm({
 
       <form onSubmit={handleSubmit} noValidate className="relative z-10">
         <CardContent className="space-y-3">
-          <div className="space-y-1.5">
-            <Label htmlFor="username" className="text-zinc-200">
-              Username
-            </Label>
-            <Input
-              id="username"
-              name="username"
-              type="text"
-              autoComplete="username"
-              required
-              disabled={isSubmitting}
-              value={username}
-              onChange={(event) => setUsername(event.target.value)}
-              placeholder="cq-admin"
-              className={FIELD_INPUT_CLASS}
-            />
-          </div>
+          <Input
+            id="email"
+            name="email"
+            type="email"
+            autoComplete="email"
+            aria-label="Administrator email"
+            readOnly
+            tabIndex={-1}
+            value={ADMIN_EMAIL}
+            className={`${FIELD_INPUT_CLASS} cursor-default text-zinc-300 focus-visible:border-white/12 focus-visible:ring-0`}
+          />
 
           <RevealableField
             id="password"
