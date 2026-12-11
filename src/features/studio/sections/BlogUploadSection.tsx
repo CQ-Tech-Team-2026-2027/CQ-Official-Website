@@ -1,25 +1,23 @@
 'use client';
 
-import {
-  useEffect,
-  useRef,
-  useState,
-  type ChangeEvent,
-  type FormEvent,
-} from 'react';
+import { useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import GlareHover from '@/components/react-bits/GlareHover';
-import SpotlightCard from '@/components/react-bits/SpotlightCard';
+import {
+  FormFeedbackBanner,
+  type FormFeedback,
+} from '@/components/shared/FormFeedbackBanner';
+import { PillFilterGroup } from '@/components/shared/PillFilterGroup';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { FormFeedbackBanner } from '../components/FormFeedbackBanner';
-import { PillFilterGroup } from '../components/PillFilterGroup';
+import { useObjectUrlCleanup } from '@/hooks/useObjectUrlCleanup';
+import { StudioCard } from '../components/StudioCard';
 import {
   BLOG_TOPICS,
   DEFAULT_COVER_BY_TOPIC,
-  STUDIO_CARD_STYLE,
+  STUDIO_INPUT_CLASS,
 } from '../constants';
-import type { BlogTopic, FormFeedback, WebsiteBlog } from '../types';
+import type { BlogTopic, WebsiteBlog } from '../types';
 import { estimateReadLabel, formatTodayLabel } from '../utils';
 
 export interface BlogUploadSectionProps {
@@ -40,19 +38,9 @@ export function BlogUploadSection({
   const [previewMode, setPreviewMode] = useState(false);
   const [coverName, setCoverName] = useState<string | null>(null);
   const [coverPreviewUrl, setCoverPreviewUrl] = useState<string | null>(null);
-  const coverRef = useRef<string | null>(null);
   const [feedback, setFeedback] = useState<FormFeedback | null>(null);
 
-  useEffect(() => {
-    coverRef.current = coverPreviewUrl;
-  }, [coverPreviewUrl]);
-
-  useEffect(
-    () => () => {
-      if (coverRef.current) URL.revokeObjectURL(coverRef.current);
-    },
-    [],
-  );
+  useObjectUrlCleanup(() => [coverPreviewUrl]);
 
   function handleCoverSelect(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
@@ -127,15 +115,7 @@ export function BlogUploadSection({
   }
 
   return (
-    <SpotlightCard
-      theme="dark"
-      spotlightColor="#61dca3"
-      intensity={0.12}
-      borderGlow={0.5}
-      spotlightSize={320}
-      style={STUDIO_CARD_STYLE}
-      className="rounded-3xl! p-5! backdrop-blur-xl sm:p-6!"
-    >
+    <StudioCard>
       <div className="flex flex-wrap items-start justify-between gap-4 border-b border-white/10 pb-4">
         <div>
           <span className="inline-flex items-center gap-2 rounded-full border border-[#61dca3]/30 bg-[#61dca3]/10 px-3 py-1 text-xs font-medium text-[#8de8bd]">
@@ -189,7 +169,7 @@ export function BlogUploadSection({
                 value={title}
                 onChange={(event) => setTitle(event.target.value)}
                 placeholder="e.g. Tips for Your First Presentation"
-                className="h-10 border-white/12 bg-zinc-900/80 px-3.5 text-white placeholder:text-zinc-500 focus-visible:border-[#61dca3] focus-visible:ring-[#61dca3]/25"
+                className={STUDIO_INPUT_CLASS}
               />
             </div>
 
@@ -203,7 +183,7 @@ export function BlogUploadSection({
                 value={author}
                 onChange={(event) => setAuthor(event.target.value)}
                 placeholder="Your name or team name"
-                className="h-10 border-white/12 bg-zinc-900/80 px-3.5 text-white placeholder:text-zinc-500 focus-visible:border-[#61dca3] focus-visible:ring-[#61dca3]/25"
+                className={STUDIO_INPUT_CLASS}
               />
             </div>
           </div>
@@ -345,7 +325,8 @@ export function BlogUploadSection({
 
           <FormFeedbackBanner
             feedback={feedback}
-            onOpenOverview={onOpenOverview}
+            actionLabel="View in Overview →"
+            onAction={onOpenOverview}
           />
 
           <div className="flex flex-wrap items-center justify-end gap-3 pt-1">
@@ -428,6 +409,6 @@ export function BlogUploadSection({
           </div>
         </div>
       </div>
-    </SpotlightCard>
+    </StudioCard>
   );
 }

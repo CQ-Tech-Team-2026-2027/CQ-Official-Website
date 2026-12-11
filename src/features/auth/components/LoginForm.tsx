@@ -2,8 +2,12 @@
 
 import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
-import { RotatingBorderLight } from '@/components/effects/RotatingBorderLight';
 import { CommuniqueLogo } from '@/components/brand/CommuniqueLogo';
+import { RotatingBorderLight } from '@/components/effects/RotatingBorderLight';
+import {
+  FormFeedbackBanner,
+  type FormFeedback,
+} from '@/components/shared/FormFeedbackBanner';
 import { Button } from '@/components/ui/button';
 import {
   Card,
@@ -15,20 +19,13 @@ import {
 } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-
-export interface LoginCredentials {
-  username: string;
-  password: string;
-  securityAnswer: string;
-}
-
-export interface LoginFormProps {
-  securityQuestion?: string;
-  onAuthenticate?: (credentials: LoginCredentials) => Promise<void> | void;
-}
+import type { LoginFormProps } from '../types';
 
 const DEFAULT_SECURITY_QUESTION =
   'What is your designated admin verification phrase?';
+
+const FIELD_INPUT_CLASS =
+  'h-9 border-white/12 bg-zinc-900/80 px-3 text-white placeholder:text-zinc-500 focus-visible:border-[#61dca3] focus-visible:ring-[#61dca3]/25';
 
 interface RevealableFieldProps {
   id: string;
@@ -85,7 +82,7 @@ function RevealableField({
         value={value}
         onChange={(event) => onChange(event.target.value)}
         placeholder={placeholder}
-        className="h-9 border-white/12 bg-zinc-900/80 px-3 text-white placeholder:text-zinc-500 focus-visible:border-[#61dca3] focus-visible:ring-[#61dca3]/25"
+        className={FIELD_INPUT_CLASS}
       />
     </div>
   );
@@ -102,10 +99,7 @@ export function LoginForm({
   const [showPassword, setShowPassword] = useState(false);
   const [showAnswer, setShowAnswer] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [feedback, setFeedback] = useState<{
-    kind: 'error' | 'info';
-    message: string;
-  } | null>(null);
+  const [feedback, setFeedback] = useState<FormFeedback | null>(null);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -122,7 +116,7 @@ export function LoginForm({
     if (!trimmedUsername || !password || !trimmedAnswer) {
       setFeedback({
         kind: 'error',
-        message: 'Complete username, password, and the security answer.',
+        text: 'Complete username, password, and the security answer.',
       });
       return;
     }
@@ -137,7 +131,7 @@ export function LoginForm({
     } catch (error) {
       const message =
         error instanceof Error ? error.message : 'Authentication failed.';
-      setFeedback({ kind: 'error', message });
+      setFeedback({ kind: 'error', text: message });
     } finally {
       setIsSubmitting(false);
     }
@@ -177,7 +171,7 @@ export function LoginForm({
               value={username}
               onChange={(event) => setUsername(event.target.value)}
               placeholder="cq-admin"
-              className="h-9 border-white/12 bg-zinc-900/80 px-3 text-white placeholder:text-zinc-500 focus-visible:border-[#61dca3] focus-visible:ring-[#61dca3]/25"
+              className={FIELD_INPUT_CLASS}
             />
           </div>
 
@@ -224,18 +218,7 @@ export function LoginForm({
             />
           </div>
 
-          {feedback ? (
-            <p
-              role={feedback.kind === 'error' ? 'alert' : 'status'}
-              className={
-                feedback.kind === 'error'
-                  ? 'rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs text-red-300'
-                  : 'rounded-lg border border-[#61dca3]/30 bg-[#61dca3]/10 px-3 py-2 text-xs text-[#8de8bd]'
-              }
-            >
-              {feedback.message}
-            </p>
-          ) : null}
+          <FormFeedbackBanner feedback={feedback} />
         </CardContent>
 
         <CardFooter className="mt-4 flex-col gap-2 border-t-0 bg-transparent pt-0">

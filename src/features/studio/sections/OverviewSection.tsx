@@ -4,13 +4,13 @@ import { useState } from 'react';
 import { RotatingBorderLight } from '@/components/effects/RotatingBorderLight';
 import GlareHover from '@/components/react-bits/GlareHover';
 import GradientText from '@/components/react-bits/GradientText';
-import SpotlightCard from '@/components/react-bits/SpotlightCard';
 import TiltedCard from '@/components/react-bits/TiltedCard';
+import { PillFilterGroup } from '@/components/shared/PillFilterGroup';
 import { Button } from '@/components/ui/button';
 import { BlogReaderModal } from '../components/BlogReaderModal';
-import { PillFilterGroup } from '../components/PillFilterGroup';
+import { StudioCard } from '../components/StudioCard';
 import { PhotoFrameIcon, WriteStoryIcon } from '../components/StudioIcons';
-import { ALBUM_FILTERS, STUDIO_CARD_STYLE } from '../constants';
+import { ALBUM_FILTERS } from '../constants';
 import type {
   DashboardSection,
   PhotoAlbum,
@@ -140,15 +140,7 @@ export function OverviewSection({
       </section>
 
       {/* Current Photos on the Website */}
-      <SpotlightCard
-        theme="dark"
-        spotlightColor="#61dca3"
-        intensity={0.1}
-        borderGlow={0.45}
-        spotlightSize={340}
-        style={STUDIO_CARD_STYLE}
-        className="rounded-3xl! p-5! backdrop-blur-xl sm:p-6!"
-      >
+      <StudioCard intensity={0.1} borderGlow={0.45} spotlightSize={340}>
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <h2 className="text-lg font-semibold text-white">
@@ -247,18 +239,10 @@ export function OverviewSection({
             ))}
           </div>
         )}
-      </SpotlightCard>
+      </StudioCard>
 
       {/* Current Blogs on the Website */}
-      <SpotlightCard
-        theme="dark"
-        spotlightColor="#61dca3"
-        intensity={0.1}
-        borderGlow={0.45}
-        spotlightSize={340}
-        style={STUDIO_CARD_STYLE}
-        className="rounded-3xl! p-5! backdrop-blur-xl sm:p-6!"
-      >
+      <StudioCard intensity={0.1} borderGlow={0.45} spotlightSize={340}>
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <h2 className="text-lg font-semibold text-white">
@@ -366,7 +350,7 @@ export function OverviewSection({
             ))}
           </div>
         )}
-      </SpotlightCard>
+      </StudioCard>
 
       <BlogReaderModal
         blog={readingBlog}

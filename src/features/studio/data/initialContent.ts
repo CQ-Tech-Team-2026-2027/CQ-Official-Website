@@ -1,4 +1,4 @@
-import type { WebsiteBlog, WebsitePhoto } from './types';
+import type { WebsiteBlog, WebsitePhoto } from '../types';
 
 export const INITIAL_PHOTOS: WebsitePhoto[] = [
   {

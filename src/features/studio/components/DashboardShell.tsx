@@ -1,13 +1,14 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import ClickSpark from '@/components/react-bits/ClickSpark';
+import { useObjectUrlCleanup } from '@/hooks/useObjectUrlCleanup';
+import { INITIAL_BLOGS, INITIAL_PHOTOS } from '../data/initialContent';
+import { BlogUploadSection } from '../sections/BlogUploadSection';
+import { GalleryUploadSection } from '../sections/GalleryUploadSection';
+import { OverviewSection } from '../sections/OverviewSection';
+import type { DashboardSection, WebsiteBlog, WebsitePhoto } from '../types';
 import { DashboardHeader } from './DashboardHeader';
-import { INITIAL_BLOGS, INITIAL_PHOTOS } from './initialContent';
-import { BlogUploadSection } from './sections/BlogUploadSection';
-import { GalleryUploadSection } from './sections/GalleryUploadSection';
-import { OverviewSection } from './sections/OverviewSection';
-import type { DashboardSection, WebsiteBlog, WebsitePhoto } from './types';
 
 export function DashboardShell() {
   const [activeSection, setActiveSection] =
@@ -15,28 +16,10 @@ export function DashboardShell() {
   const [photos, setPhotos] = useState<WebsitePhoto[]>(INITIAL_PHOTOS);
   const [blogs, setBlogs] = useState<WebsiteBlog[]>(INITIAL_BLOGS);
 
-  const photosRef = useRef<WebsitePhoto[]>(photos);
-  const blogsRef = useRef<WebsiteBlog[]>(blogs);
-
-  useEffect(() => {
-    photosRef.current = photos;
-  }, [photos]);
-
-  useEffect(() => {
-    blogsRef.current = blogs;
-  }, [blogs]);
-
-  useEffect(
-    () => () => {
-      photosRef.current.forEach((photo) => {
-        if (photo.isObjectUrl) URL.revokeObjectURL(photo.imageUrl);
-      });
-      blogsRef.current.forEach((blog) => {
-        if (blog.isObjectUrl) URL.revokeObjectURL(blog.coverUrl);
-      });
-    },
-    [],
-  );
+  useObjectUrlCleanup(() => [
+    ...photos.filter((photo) => photo.isObjectUrl).map((photo) => photo.imageUrl),
+    ...blogs.filter((blog) => blog.isObjectUrl).map((blog) => blog.coverUrl),
+  ]);
 
   function handlePublishPhotos(newPhotos: WebsitePhoto[]) {
     setPhotos((prev) => [...newPhotos, ...prev]);

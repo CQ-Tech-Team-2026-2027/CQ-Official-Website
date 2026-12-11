@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { CommuniqueLogo } from '@/components/brand/CommuniqueLogo';
 import PillNav, { type PillNavItem } from '@/components/react-bits/PillNav';
 import { buttonVariants } from '@/components/ui/button';
-import type { DashboardSection } from './types';
+import type { DashboardSection } from '../types';
 
 export interface DashboardHeaderProps {
   activeSection: DashboardSection;

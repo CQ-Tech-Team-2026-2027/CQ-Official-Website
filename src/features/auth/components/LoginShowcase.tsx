@@ -1,10 +1,6 @@
 import { CommuniqueLogo } from '@/components/brand/CommuniqueLogo';
+import type { LoginShowcaseProps } from '../types';
 import { WorkstationIllustration } from './WorkstationIllustration';
-
-export interface LoginShowcaseProps {
-  quote?: string;
-  quoteAuthor?: string;
-}
 
 const DEFAULT_QUOTE =
   'The art of communication is the language of leadership.';

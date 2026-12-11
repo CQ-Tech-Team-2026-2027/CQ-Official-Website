@@ -8,6 +8,9 @@ export interface PillFilterGroupProps<T extends string> {
   ariaLabel?: string;
 }
 
+/**
+ * Reusable pill-style selector group for filters and single-choice categories.
+ */
 export function PillFilterGroup<T extends string>({
   options,
   value,

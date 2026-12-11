@@ -1,7 +1,6 @@
 'use client';
 
 import {
-  useEffect,
   useRef,
   useState,
   type ChangeEvent,
@@ -9,16 +8,20 @@ import {
   type FormEvent,
 } from 'react';
 import GlareHover from '@/components/react-bits/GlareHover';
-import SpotlightCard from '@/components/react-bits/SpotlightCard';
 import TiltedCard from '@/components/react-bits/TiltedCard';
+import {
+  FormFeedbackBanner,
+  type FormFeedback,
+} from '@/components/shared/FormFeedbackBanner';
+import { PillFilterGroup } from '@/components/shared/PillFilterGroup';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { FormFeedbackBanner } from '../components/FormFeedbackBanner';
-import { PillFilterGroup } from '../components/PillFilterGroup';
+import { useObjectUrlCleanup } from '@/hooks/useObjectUrlCleanup';
+import { StudioCard } from '../components/StudioCard';
 import { PhotoFrameIcon } from '../components/StudioIcons';
-import { PHOTO_ALBUMS, STUDIO_CARD_STYLE } from '../constants';
-import type { FormFeedback, PhotoAlbum, WebsitePhoto } from '../types';
+import { PHOTO_ALBUMS, STUDIO_INPUT_CLASS } from '../constants';
+import type { PhotoAlbum, WebsitePhoto } from '../types';
 import { formatTodayLabel, stripFileExtension } from '../utils';
 
 export interface GalleryUploadSectionProps {
@@ -42,19 +45,9 @@ export function GalleryUploadSection({
   const [featured, setFeatured] = useState(true);
   const [isDragging, setIsDragging] = useState(false);
   const [pendingFiles, setPendingFiles] = useState<PendingFile[]>([]);
-  const pendingRef = useRef<PendingFile[]>([]);
   const [feedback, setFeedback] = useState<FormFeedback | null>(null);
 
-  useEffect(() => {
-    pendingRef.current = pendingFiles;
-  }, [pendingFiles]);
-
-  useEffect(
-    () => () => {
-      pendingRef.current.forEach((item) => URL.revokeObjectURL(item.previewUrl));
-    },
-    [],
-  );
+  useObjectUrlCleanup(() => pendingFiles.map((item) => item.previewUrl));
 
   function addFiles(fileList: FileList | null) {
     if (!fileList || fileList.length === 0) return;
@@ -150,15 +143,7 @@ export function GalleryUploadSection({
   const activePreview = pendingFiles[0];
 
   return (
-    <SpotlightCard
-      theme="dark"
-      spotlightColor="#61dca3"
-      intensity={0.12}
-      borderGlow={0.5}
-      spotlightSize={320}
-      style={STUDIO_CARD_STYLE}
-      className="rounded-3xl! p-5! backdrop-blur-xl sm:p-6!"
-    >
+    <StudioCard>
       <div className="border-b border-white/10 pb-4">
         <span className="inline-flex items-center gap-2 rounded-full border border-[#61dca3]/30 bg-[#61dca3]/10 px-3 py-1 text-xs font-medium text-[#8de8bd]">
           Website Gallery
@@ -270,7 +255,7 @@ export function GalleryUploadSection({
               value={title}
               onChange={(event) => setTitle(event.target.value)}
               placeholder="e.g. Orientation Day 2026"
-              className="h-10 border-white/12 bg-zinc-900/80 px-3.5 text-white placeholder:text-zinc-500 focus-visible:border-[#61dca3] focus-visible:ring-[#61dca3]/25"
+              className={STUDIO_INPUT_CLASS}
             />
           </div>
 
@@ -294,7 +279,7 @@ export function GalleryUploadSection({
               value={caption}
               onChange={(event) => setCaption(event.target.value)}
               placeholder="Write a quick note about this moment..."
-              className="h-10 border-white/12 bg-zinc-900/80 px-3.5 text-white placeholder:text-zinc-500 focus-visible:border-[#61dca3] focus-visible:ring-[#61dca3]/25"
+              className={STUDIO_INPUT_CLASS}
             />
           </div>
 
@@ -310,7 +295,8 @@ export function GalleryUploadSection({
 
           <FormFeedbackBanner
             feedback={feedback}
-            onOpenOverview={onOpenOverview}
+            actionLabel="View in Overview →"
+            onAction={onOpenOverview}
           />
 
           <Button
@@ -387,6 +373,6 @@ export function GalleryUploadSection({
           </div>
         </div>
       </div>
-    </SpotlightCard>
+    </StudioCard>
   );
 }
