@@ -1,13 +1,16 @@
-import { Suspense } from 'react';
-import type { Metadata } from 'next';
-import { DashboardShell } from '@/features/studio';
-import { requireAdminSession } from '@/server/auth/session';
+import { Suspense } from "react";
+import type { Metadata } from "next";
+import { DashboardShell } from "@/components/dashboard/dashboard-shell";
+import { constructMetadata } from "@/lib/seo";
+import { requireAdminSession } from "@/server/auth/session";
 
-export const metadata: Metadata = {
-  title: 'Website Studio | CQ Official Website',
+export const metadata: Metadata = constructMetadata({
+  title: "Website Studio",
   description:
-    'Browse current website photos and blogs, upload new gallery photos, and write stories for Communiqué.',
-};
+    "Browse current website photos and blogs, upload new gallery photos, and write stories for Communiqué.",
+  path: "/dashboard",
+  noIndex: true,
+});
 
 async function AuthenticatedStudio() {
   const admin = await requireAdminSession();

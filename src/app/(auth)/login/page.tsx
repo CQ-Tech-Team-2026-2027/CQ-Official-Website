@@ -1,12 +1,16 @@
-import type { Metadata } from 'next';
-import { RotatingBorderLight } from '@/components/effects/RotatingBorderLight';
-import { LoginForm, LoginShowcase } from '@/features/auth';
+import type { Metadata } from "next";
+import { LoginForm } from "@/components/auth/login-form";
+import { LoginShowcase } from "@/components/auth/login-showcase";
+import { RotatingBorderLight } from "@/components/effects/rotating-border-light";
+import { constructMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: 'Admin Login | CQ Official Website',
+export const metadata: Metadata = constructMetadata({
+  title: "Admin Login",
   description:
-    'Sign in to the Communiqué IIT Kharagpur admin dashboard to upload photos and publish blogs.',
-};
+    "Sign in to the Communiqué IIT Kharagpur admin dashboard to upload photos and publish blogs.",
+  path: "/login",
+  noIndex: true,
+});
 
 export default function LoginPage() {
   return (

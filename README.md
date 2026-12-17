@@ -1,6 +1,6 @@
 # CQ-Official-Website
 
-Official website and Website Studio admin portal for **Communiqué — Official Soft Skills and Personality Development Society, IIT Kharagpur**.
+Official website and Website admin portal for **Communiqué — Official Soft Skills and Personality Development Society, IIT Kharagpur**.
 
 ## Architecture & Directory Guide
 

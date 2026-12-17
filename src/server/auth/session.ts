@@ -2,14 +2,8 @@ import 'server-only';
 
 import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
+import type { AuthenticatedAdmin } from '@/types/auth';
 import { getAuth } from './index';
-
-export interface AuthenticatedAdmin {
-  id: string;
-  name: string;
-  email: string;
-  role: string;
-}
 
 /**
  * Reads and verifies the current Better Auth session (cookie or JWT cookie cache).

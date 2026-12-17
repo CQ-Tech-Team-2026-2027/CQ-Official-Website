@@ -1,8 +1,8 @@
-import { jwtClient } from 'better-auth/client/plugins';
-import { createAuthClient } from 'better-auth/react';
+import { jwtClient } from "better-auth/client/plugins";
+import { createAuthClient } from "better-auth/react";
 
 export const authClient = createAuthClient({
-  baseURL: process.env.NEXT_PUBLIC_APP_URL || undefined,
+  baseURL: process.env.NEXT_PUBLIC_SITE_URL || undefined,
   plugins: [jwtClient()],
 });
 

@@ -1,0 +1,361 @@
+"use client";
+
+import { useState } from "react";
+import { RotatingBorderLight } from "@/components/effects/rotating-border-light";
+import GlareHover from "@/components/react-bits/GlareHover";
+import GradientText from "@/components/react-bits/GradientText";
+import TiltedCard from "@/components/react-bits/TiltedCard";
+import { PillFilterGroup } from "@/components/shared/pill-filter-group";
+import { Button } from "@/components/ui/button";
+import { ALBUM_FILTERS } from "@/config/dashboard";
+import type {
+  DashboardSection,
+  PhotoAlbum,
+  WebsiteBlog,
+  WebsitePhoto,
+} from "@/types/dashboard";
+import { BlogReaderModal } from "../blog-reader-modal";
+import { StudioCard } from "../studio-card";
+import { PhotoFrameIcon, WriteStoryIcon } from "../studio-icons";
+
+export interface OverviewSectionProps {
+  photos: WebsitePhoto[];
+  blogs: WebsiteBlog[];
+  onNavigate: (section: DashboardSection) => void;
+  onRemovePhoto: (id: string) => void;
+  onToggleBlogStatus: (id: string) => void;
+  onRemoveBlog: (id: string) => void;
+}
+
+export function OverviewSection({
+  photos,
+  blogs,
+  onNavigate,
+  onRemovePhoto,
+  onToggleBlogStatus,
+  onRemoveBlog,
+}: OverviewSectionProps) {
+  const [albumFilter, setAlbumFilter] = useState<"All" | PhotoAlbum>("All");
+  const [readingBlog, setReadingBlog] = useState<WebsiteBlog | null>(null);
+
+  const visiblePhotos =
+    albumFilter === "All"
+      ? photos
+      : photos.filter((photo) => photo.album === albumFilter);
+
+  const publishedBlogCount = blogs.filter(
+    (blog) => blog.status === "Published",
+  ).length;
+
+  return (
+    <div className="flex flex-col gap-5">
+      {/* Studio Welcome Banner */}
+      <section className="@container relative overflow-hidden rounded-3xl border border-white/12 bg-zinc-950/72 p-5 shadow-[0_28px_80px_-24px_rgba(0,0,0,0.88)] backdrop-blur-xl sm:p-6">
+        <RotatingBorderLight radiusClassName="rounded-3xl" delaySeconds={-2} />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-20 right-8 size-64 rounded-full bg-[#61dca3]/15 blur-3xl"
+        />
+
+        <div className="relative z-10 flex flex-col justify-between gap-5 lg:flex-row lg:items-center">
+          <div className="max-w-xl space-y-2.5">
+            <span className="inline-flex items-center gap-2 rounded-full border border-[#61dca3]/30 bg-[#61dca3]/10 px-3 py-1 text-xs font-medium text-[#8de8bd]">
+              Communiqué Website Content
+            </span>
+            <h1 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">
+              <GradientText
+                colors={["#ffffff", "#61dca3", "#d6ffe7", "#61dca3"]}
+                animationSpeed={6}
+              >
+                CQ Content Studio
+              </GradientText>
+            </h1>
+            <p className="text-sm leading-relaxed text-zinc-300">
+              Browse photos and blogs currently live on the website, or share
+              something new in a couple of clicks.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3">
+            <GlareHover
+              borderRadius="14px"
+              borderColor="rgba(97, 220, 163, 0.35)"
+              background="rgba(97, 220, 163, 0.12)"
+              glareColor="#ffffff"
+              glareOpacity={0.3}
+            >
+              <button
+                type="button"
+                onClick={() => onNavigate("photos")}
+                className="flex cursor-pointer items-center gap-2.5 px-4 py-2.5 text-sm font-semibold text-white"
+              >
+                <PhotoFrameIcon className="size-4 text-[#61dca3]" />
+                Upload Photos
+              </button>
+            </GlareHover>
+
+            <GlareHover
+              borderRadius="14px"
+              borderColor="rgba(255, 255, 255, 0.18)"
+              background="rgba(255, 255, 255, 0.05)"
+              glareColor="#61dca3"
+              glareOpacity={0.28}
+            >
+              <button
+                type="button"
+                onClick={() => onNavigate("blogs")}
+                className="flex cursor-pointer items-center gap-2.5 px-4 py-2.5 text-sm font-semibold text-zinc-100"
+              >
+                <WriteStoryIcon className="size-4 text-[#61dca3]" />
+                Write a Blog
+              </button>
+            </GlareHover>
+          </div>
+        </div>
+
+        <div className="relative z-10 mt-5 grid grid-cols-2 gap-3 border-t border-white/10 pt-4 sm:grid-cols-4">
+          <div className="rounded-xl border border-white/8 bg-white/[0.03] px-4 py-3">
+            <p className="text-xs text-zinc-400">Photos on Website</p>
+            <p className="mt-1 text-xl font-bold text-white">{photos.length}</p>
+          </div>
+          <div className="rounded-xl border border-white/8 bg-white/[0.03] px-4 py-3">
+            <p className="text-xs text-zinc-400">Featured Photos</p>
+            <p className="mt-1 text-xl font-bold text-[#61dca3]">
+              {photos.filter((item) => item.featured).length}
+            </p>
+          </div>
+          <div className="rounded-xl border border-white/8 bg-white/[0.03] px-4 py-3">
+            <p className="text-xs text-zinc-400">Published Blogs</p>
+            <p className="mt-1 text-xl font-bold text-white">
+              {publishedBlogCount}
+            </p>
+          </div>
+          <div className="rounded-xl border border-white/8 bg-white/[0.03] px-4 py-3">
+            <p className="text-xs text-zinc-400">Saved Drafts</p>
+            <p className="mt-1 text-xl font-bold text-zinc-200">
+              {blogs.length - publishedBlogCount}
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* Current Photos on the Website */}
+      <StudioCard intensity={0.1} borderGlow={0.45} spotlightSize={340}>
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h2 className="text-lg font-semibold text-white">
+              Current Photos on the Website
+            </h2>
+            <p className="mt-0.5 text-sm text-zinc-400">
+              Photographs saved in your website database and shown in the
+              gallery.
+            </p>
+          </div>
+
+          <PillFilterGroup
+            options={ALBUM_FILTERS}
+            value={albumFilter}
+            onChange={setAlbumFilter}
+            size="sm"
+            ariaLabel="Filter photos by album"
+          />
+        </div>
+
+        {visiblePhotos.length === 0 ? (
+          <div className="mt-5 flex flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-white/12 bg-white/[0.02] px-6 py-10 text-center">
+            <p className="text-sm font-medium text-zinc-200">
+              No photos in {albumFilter === "All" ? "the gallery" : albumFilter}{" "}
+              yet.
+            </p>
+            <Button
+              type="button"
+              onClick={() => onNavigate("photos")}
+              className="cursor-pointer bg-[#61dca3] font-semibold text-zinc-950 hover:bg-[#52c992]"
+            >
+              Upload Your First Photo
+            </Button>
+          </div>
+        ) : (
+          <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {visiblePhotos.map((photo) => (
+              <div
+                key={photo.id}
+                className="group flex flex-col gap-3 rounded-2xl border border-white/10 bg-zinc-900/45 p-3 transition-colors hover:border-[#61dca3]/35"
+              >
+                <TiltedCard
+                  imageSrc={photo.imageUrl}
+                  altText={photo.title}
+                  captionText={`${photo.album} · ${photo.publishedAt}`}
+                  containerHeight="190px"
+                  containerWidth="100%"
+                  imageHeight="190px"
+                  imageWidth="100%"
+                  rotateAmplitude={8}
+                  scaleOnHover={1.03}
+                  glare={0.32}
+                  glareColor="#61dca3"
+                  radius={14}
+                  showTooltip={true}
+                  displayOverlayContent={true}
+                  overlayContent={
+                    <div className="flex h-full flex-col justify-between bg-linear-to-t from-zinc-950/90 via-zinc-950/15 to-transparent p-3.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="rounded-full border border-[#61dca3]/35 bg-zinc-950/80 px-2.5 py-0.5 text-[11px] font-medium text-[#61dca3]">
+                          {photo.album}
+                        </span>
+                        {photo.featured ? (
+                          <span className="rounded-full border border-white/20 bg-zinc-950/80 px-2.5 py-0.5 text-[11px] text-white">
+                            Highlighted
+                          </span>
+                        ) : null}
+                      </div>
+                      <div>
+                        <p className="text-sm font-semibold text-white">
+                          {photo.title}
+                        </p>
+                      </div>
+                    </div>
+                  }
+                />
+
+                <div className="flex items-center justify-between gap-3 px-1">
+                  <div className="min-w-0">
+                    <p className="truncate text-xs text-zinc-300">
+                      {photo.caption}
+                    </p>
+                    <p className="mt-0.5 text-[11px] text-zinc-500">
+                      Added {photo.publishedAt}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => onRemovePhoto(photo.id)}
+                    className="shrink-0 cursor-pointer rounded-lg border border-white/10 px-2.5 py-1 text-xs text-zinc-400 transition-colors hover:border-red-400/40 hover:bg-red-500/10 hover:text-red-300"
+                  >
+                    Remove
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </StudioCard>
+
+      {/* Current Blogs on the Website */}
+      <StudioCard intensity={0.1} borderGlow={0.45} spotlightSize={340}>
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h2 className="text-lg font-semibold text-white">
+              Current Blogs on the Website
+            </h2>
+            <p className="mt-0.5 text-sm text-zinc-400">
+              Stories and articles saved in your website database.
+            </p>
+          </div>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => onNavigate("blogs")}
+            className="cursor-pointer border-[#61dca3]/35 bg-[#61dca3]/10 text-[#8de8bd] hover:bg-[#61dca3]/20 hover:text-white"
+          >
+            + Write New Blog
+          </Button>
+        </div>
+
+        {blogs.length === 0 ? (
+          <div className="mt-5 flex flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-white/12 bg-white/[0.02] px-6 py-10 text-center">
+            <p className="text-sm font-medium text-zinc-200">
+              No blogs written yet.
+            </p>
+            <Button
+              type="button"
+              onClick={() => onNavigate("blogs")}
+              className="cursor-pointer bg-[#61dca3] font-semibold text-zinc-950 hover:bg-[#52c992]"
+            >
+              Write Your First Blog
+            </Button>
+          </div>
+        ) : (
+          <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
+            {blogs.map((blog) => (
+              <article
+                key={blog.id}
+                className="flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-zinc-900/50 transition-colors hover:border-[#61dca3]/35"
+              >
+                <div className="relative h-36 w-full overflow-hidden border-b border-white/10">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={blog.coverUrl}
+                    alt={blog.title}
+                    className="h-full w-full object-cover"
+                  />
+                  <div className="absolute inset-0 bg-linear-to-t from-zinc-950/85 via-transparent to-transparent" />
+                  <div className="absolute inset-x-3 bottom-3 flex items-center justify-between gap-2">
+                    <span className="rounded-full border border-[#61dca3]/35 bg-zinc-950/80 px-2.5 py-0.5 text-[11px] font-medium text-[#61dca3]">
+                      {blog.topic}
+                    </span>
+                    <span
+                      className={
+                        blog.status === "Published"
+                          ? "rounded-full border border-emerald-400/35 bg-zinc-950/80 px-2.5 py-0.5 text-[11px] font-medium text-emerald-300"
+                          : "rounded-full border border-white/15 bg-zinc-950/80 px-2.5 py-0.5 text-[11px] text-zinc-300"
+                      }
+                    >
+                      {blog.status === "Published" ? "Live on Site" : "Draft"}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="flex flex-1 flex-col justify-between gap-4 p-4">
+                  <div>
+                    <h3 className="text-base font-semibold leading-snug text-white">
+                      {blog.title}
+                    </h3>
+                    <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-zinc-400">
+                      {blog.summary}
+                    </p>
+                  </div>
+
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-3">
+                    <span className="text-xs text-zinc-400">
+                      By {blog.author} · {blog.readTimeLabel}
+                    </span>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setReadingBlog(blog)}
+                        className="cursor-pointer rounded-lg border border-white/12 px-2.5 py-1 text-xs text-zinc-200 transition-colors hover:border-[#61dca3]/50 hover:text-white"
+                      >
+                        Read
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onToggleBlogStatus(blog.id)}
+                        className="cursor-pointer rounded-lg border border-white/12 px-2.5 py-1 text-xs text-zinc-300 transition-colors hover:border-[#61dca3]/50 hover:text-[#61dca3]"
+                      >
+                        {blog.status === "Published" ? "Unpublish" : "Publish"}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onRemoveBlog(blog.id)}
+                        className="cursor-pointer rounded-lg border border-white/10 px-2.5 py-1 text-xs text-zinc-500 transition-colors hover:border-red-400/40 hover:text-red-300"
+                      >
+                        Delete
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+        )}
+      </StudioCard>
+
+      <BlogReaderModal
+        blog={readingBlog}
+        onClose={() => setReadingBlog(null)}
+      />
+    </div>
+  );
+}
